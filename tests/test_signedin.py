@@ -353,6 +353,17 @@ def test_export_columns_and_excel_cell_limit(tmp_path):
     assert (tmp_path / "a.csv").read_text(encoding="utf-8-sig").startswith("Job Title,Location,Workplace")
 
 
+def test_excel_export_drops_control_characters_instead_of_failing(tmp_path):
+    """A description with \\x0c (page break from a pasted PDF) made every Excel download a 500 error."""
+    from openpyxl import load_workbook
+    from ljt import export
+    rows = [{"job_title": "Dev\x07", "job_description": "Skills:\x0c Python\x00 and Git\tok\nnext line"}]
+    export.write_xlsx(rows, tmp_path / "a.xlsx")
+    ws = load_workbook(tmp_path / "a.xlsx").active
+    assert ws["A2"].value == "Dev"
+    assert ws["D2"].value == "Skills: Python and Git\tok\nnext line"     # tabs and line breaks are kept
+
+
 def test_results_are_cleaned_for_display_and_export(mk):
     c = mk()
     rid = start(c, max_jobs="1", enrich="")

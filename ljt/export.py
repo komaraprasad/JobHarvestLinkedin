@@ -3,6 +3,7 @@ import csv
 import datetime
 
 from openpyxl import Workbook
+from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.table import Table, TableStyleInfo
@@ -83,7 +84,8 @@ def write_xlsx(rows, path):
                 cell.number_format = "yyyy-mm-dd hh:mm"
                 cell.alignment = Alignment(vertical="top")
                 continue
-            value = _text(r.get(key))[:EXCEL_CELL_LIMIT]
+            # Excel refuses control characters (e.g. \x0c from pasted PDFs): drop them instead of failing the export
+            value = ILLEGAL_CHARACTERS_RE.sub("", _text(r.get(key)))[:EXCEL_CELL_LIMIT]
             cell = ws.cell(row=i, column=j, value=value)
             cell.alignment = Alignment(vertical="top", wrap_text=wrap)
             if key in LINK_COLUMNS and value.startswith("http"):
