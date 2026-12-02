@@ -1,6 +1,5 @@
 """Connects locations.py (unchanged) to the Jobs Collector: suggestions, the REGION facet, what the LinkedIn
 jobs search gets, and the final location check on each collected job."""
-from typing import Dict, List
 from urllib.parse import quote
 
 from . import geo_db
@@ -9,7 +8,7 @@ from .job_location import job_in_requested_place
 from .locations import _fold, _local_terms, alias_suggestions, lead_in_place, resolve_many
 
 
-def suggest(query: str, limit: int = 8) -> List[Dict[str, str]]:
+def suggest(query: str, limit: int = 8) -> list[dict[str, str]]:
     """Location-box suggestions: alias_suggestions first, then directory matches. Never calls LinkedIn."""
     q = _fold(query)
     if len(q) < 2:
@@ -35,14 +34,14 @@ def suggest(query: str, limit: int = 8) -> List[Dict[str, str]]:
     return out[:limit]
 
 
-def region_facet(regions: List[Dict[str, str]]) -> str:
+def region_facet(regions: list[dict[str, str]]) -> str:
     """Sales Navigator REGION facet, e.g.
     (type:REGION,values:List((id:105214831,text:Bengaluru%2C Karnataka%2C India,selectionType:INCLUDED)))"""
     values = ",".join(f"(id:{r['id']},text:{quote(r['text'], safe=' ')},selectionType:INCLUDED)" for r in regions)
     return f"(type:REGION,values:List({values}))"
 
 
-def plan(places: List[Dict[str, str]]) -> Dict[str, object]:
+def plan(places: list[dict[str, str]]) -> dict[str, object]:
     """resolve_many + what a LinkedIn JOBS search can take. Job search takes ONE geoId, so several regions use
     their shared country (Bengaluru + Chennai -> India) and the per-job check keeps only the requested places."""
     r = resolve_many(places, DIRECTORY)
@@ -63,21 +62,19 @@ def plan(places: List[Dict[str, str]]) -> Dict[str, object]:
             "location_text": location_text, "facet": region_facet(regions) if regions else ""}
 
 
-def job_in_places(job_location: str, names: List[str], local_terms: List[str]) -> bool:
+def job_in_places(job_location: str, names: list[str], local_terms: list[str]) -> bool:
     """Final check on a collected job. With local_terms (a place was widened): lead_in_place, as specified.
     Otherwise the job must be in one of the requested places; job locations often name only the city
     ('Bengaluru (Hybrid)'), so a country also accepts the cities it contains. An empty location is kept."""
     if local_terms:
         if lead_in_place(job_location, local_terms):
             return True
-    elif not names or not (job_location or "").strip():
-        return True
-    elif any(job_in_requested_place(n, job_location) for n in names):
+    elif not names or not (job_location or "").strip() or any(job_in_requested_place(n, job_location) for n in names):
         return True
     return remote_covers(job_location, names)
 
 
-def remote_covers(job_location: str, names: List[str]) -> bool:
+def remote_covers(job_location: str, names: list[str]) -> bool:
     """A REMOTE job open to a whole country ('India (Remote)') covers every requested place in that country
     (Bengaluru, Karnataka, India). LinkedIn lists such jobs in city searches on purpose."""
     loc = job_location or ""
@@ -94,6 +91,6 @@ def remote_covers(job_location: str, names: List[str]) -> bool:
     return False
 
 
-def saved_like_terms(place: str) -> List[str]:
+def saved_like_terms(place: str) -> list[str]:
     """Lower-case terms for filtering saved jobs by place with SQL LIKE '%term%'."""
     return [t.lower() for t in _local_terms(place)] or [(place or "").strip().lower()]

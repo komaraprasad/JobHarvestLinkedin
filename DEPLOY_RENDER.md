@@ -3,7 +3,7 @@
 Result: one link, e.g. `https://jobharvest.onrender.com`, that the team opens. **No login: anyone with the link can
 see all collected jobs (incl. contact links) and start runs.** Share it only inside the team.
 
-Each user still needs (once): the JobHarvest extension (v3.10.0+) in Edge/Chrome and a LinkedIn sign-in in that
+Each user still needs (once): the JobHarvest extension in Edge/Chrome and a LinkedIn sign-in in that
 browser. The LinkedIn reading happens in their browser, as their account; the website only stores and shows results.
 
 ## 1. Database: Neon (free, data kept permanently)
@@ -13,7 +13,7 @@ browser. The LinkedIn reading happens in their browser, as their account; the we
    Tables are created automatically on first start.
 
 ## 2. Code on GitHub (private repo)
-In PowerShell, inside the `linkedin_jobs_tool` folder:
+In PowerShell, inside the project folder:
 ```
 git init
 git add .
@@ -38,7 +38,7 @@ env vars `PYTHON_VERSION=3.13.5`, `DATABASE_URL=<Neon string>`. **Keep 1 worker.
 
 ## 4. Each team member
 1. Open the link -> download the extension (`/extension.zip`), unzip, `edge://extensions` -> Developer mode ->
-   **Load unpacked** -> the unzipped folder. Card must say **JobHarvest 3.10.0**.
+   **Load unpacked** -> the unzipped folder. The dashboard says "Update available" if an older version is installed.
 2. Sign in to LinkedIn in the same browser, reload the dashboard: **Extension connected** -> Start.
 
 ## Know before you share

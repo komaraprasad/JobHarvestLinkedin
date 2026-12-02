@@ -13,10 +13,9 @@ a country covers every city in it, a metro area covers a city and its suburbs. T
 """
 import re
 import unicodedata
-from typing import Dict, List, Optional
 
 # Everyday / old / short names -> the name used in LinkedIn's list
-ALIASES: Dict[str, str] = {
+ALIASES: dict[str, str] = {
     # India: renamed cities and common short forms
     "bangalore": "Bengaluru, Karnataka, India", "blr": "Bengaluru, Karnataka, India",
     "bengaluru": "Bengaluru, Karnataka, India",
@@ -69,12 +68,12 @@ def canonical(text: str) -> str:
     return ALIASES.get(_fold(text), (text or "").strip())
 
 
-def alias_suggestions(query: str, limit: int = 3) -> List[str]:
+def alias_suggestions(query: str, limit: int = 3) -> list[str]:
     """Official names whose everyday name starts with what the user typed."""
     q = _fold(query)
     if len(q) < 2:
         return []
-    out: List[str] = []
+    out: list[str] = []
     for alias, name in ALIASES.items():
         if alias.startswith(q) and name not in out and len(alias) >= len(q):
             out.append(name)
@@ -82,7 +81,7 @@ def alias_suggestions(query: str, limit: int = 3) -> List[str]:
     return out[:limit]
 
 
-def _local_terms(place: str) -> List[str]:
+def _local_terms(place: str) -> list[str]:
     """Words a lead's location must contain to count as 'in' this place (city + its old names)."""
     parts = [p.strip() for p in place.split(",") if p.strip()]
     first = _fold(parts[0]) if parts else ""
@@ -101,7 +100,7 @@ def _local_terms(place: str) -> List[str]:
     return sorted(terms)
 
 
-def resolve(text: str, geo_id: Optional[str], directory: List[Dict[str, str]]) -> Dict[str, object]:
+def resolve(text: str, geo_id: str | None, directory: list[dict[str, str]]) -> dict[str, object]:
     """
     Turn the Location box into what LinkedIn needs.
     Returns {name, id, exact, local_terms}:
@@ -139,7 +138,7 @@ def resolve(text: str, geo_id: Optional[str], directory: List[Dict[str, str]]) -
     return {"name": name, "id": "", "exact": False, "local_terms": _local_terms(name)}
 
 
-def resolve_many(places: List[Dict[str, str]], directory: List[Dict[str, str]]) -> Dict[str, object]:
+def resolve_many(places: list[dict[str, str]], directory: list[dict[str, str]]) -> dict[str, object]:
     """
     Several places, OR'd (like Sales Navigator's multi-location filter).
     Returns {regions: [{id, text}], local_terms, names}:
@@ -155,7 +154,7 @@ def resolve_many(places: List[Dict[str, str]], directory: List[Dict[str, str]]) 
     any_widened = any(not r["exact"] for r in resolved)
     any_unlinked = any(not r["id"] for r in resolved)
     regions = [] if any_unlinked else [{"id": r["id"], "text": r["name"]} for r in resolved]
-    terms: List[str] = []
+    terms: list[str] = []
     if any_widened:
         for p, r in zip(places, resolved):
             for t in (r["local_terms"] or _local_terms(r["name"]) or _local_terms(p.get("text", ""))):
@@ -164,7 +163,7 @@ def resolve_many(places: List[Dict[str, str]], directory: List[Dict[str, str]]) 
     return {"regions": regions, "local_terms": terms, "names": names}
 
 
-def lead_in_place(lead_location: str, local_terms: List[str]) -> bool:
+def lead_in_place(lead_location: str, local_terms: list[str]) -> bool:
     """True when the lead's location mentions the requested place (or is unknown)."""
     if not local_terms or not (lead_location or "").strip():
         return True

@@ -53,5 +53,3 @@ function zipStore(files) {
   const end = new Uint8Array([...u32(0x06054b50), ...u16(0), ...u16(0), ...u16(count), ...u16(count), ...u32(cdSize), ...u32(offset), ...u16(0)]);
   return new Blob([...parts, ...central, end], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
 }
-
-if (typeof module !== "undefined") module.exports = { toCSV, toXLSX, COLUMNS };

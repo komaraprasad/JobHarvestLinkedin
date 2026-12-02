@@ -40,6 +40,7 @@ def test_render_without_database_url_refuses_to_start(monkeypatch, tmp_path):
 
 def test_dashboard_knows_the_shipped_extension_version(client):
     import json, os
-    v = json.load(open(os.path.join(os.path.dirname(__file__), "..", "extension", "manifest.json"), encoding="utf-8"))["version"]
+    with open(os.path.join(os.path.dirname(__file__), "..", "extension", "manifest.json"), encoding="utf-8") as f:
+        v = json.load(f)["version"]
     html = client.get("/").get_data(as_text=True)
     assert f'const EXT_LATEST = "{v}";' in html and 'id="extUpdate"' in html

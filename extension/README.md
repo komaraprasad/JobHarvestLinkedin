@@ -1,28 +1,29 @@
-# JobHarvest extension (v3.11.0)
+# JobHarvest extension
 
-The extension is the "hands" of the local JobHarvest dashboard (http://127.0.0.1:5000).
+The extension is the "hands" of the JobHarvest dashboard (local http://127.0.0.1:5000 or the hosted *.onrender.com one).
 You work in the dashboard; the extension does the LinkedIn part in your own signed-in browser.
 
 ## Install (Edge or Chrome)
 1. Open `edge://extensions` (or `chrome://extensions`) and turn on **Developer mode**.
 2. **Load unpacked** and select this `extension` folder. Keep the folder.
-3. After an update: press **Reload** on the extension card, then reload the dashboard page (F5). The card must say **JobHarvest 3.11.0**.
+3. After an update: press **Reload** on the extension card, then reload the dashboard page (F5). The card must show the version in `manifest.json`; the dashboard says "Update available" when it is older.
 
 ## Use
 1. Start the dashboard: in the project folder `.venv\Scripts\python.exe app.py`, open http://127.0.0.1:5000.
    It must say **Extension connected**. Sign in to LinkedIn in the same browser.
 2. Enter role, location and filters (date posted, workplace type, experience, job type, Easy Apply,
    under 10 applicants, sort), jobs wanted, then press **Start**.
-3. LinkedIn opens in a **new window** with those filters. The extension clicks each job (4-8 s apart), reads
-   the detail panel, goes to the next results page until it has the number you asked for, then reads each new
+3. Fast mode (default, below) reads LinkedIn's public job pages directly. Otherwise LinkedIn opens in a **new window**
+   with those filters, and the extension clicks each job, reads the detail panel, goes to the next results page until it has the number you asked for, then reads each new
    company's About page once. Leave that window open (it can be behind other windows).
 4. Watch the dashboard; download **Excel** or **CSV** when it ends. **Stop** keeps what was collected.
 
 The toolbar popup can also **Save this job** for the single job you are looking at.
 
 ### Safety rules (enforced in code)
-- Random **3-5 s pause before every page load** and **1.2-2.5 s before each job click**, plus an 8-12 s break every 25.
-- Per run: max **100 new jobs**, **6** result pages, **60** company pages. Per day: **30** result pages,
+- Random **3-5 s pause before every page load** and **0.9-1.8 s before each job click**, plus an 8-12 s break every 25 pages
+  (window mode). Fast mode: 0.25-1.2 s between requests, slowing down automatically on "too many requests".
+- Per run: max **100 new jobs**, **6** result pages, **100** company pages. Per day: **30** result pages,
   **300** job reads, **200** company pages (the dashboard shows today's usage).
 - Stops **immediately** on a security check / captcha / "unusual activity" / sign-in page / rate-limit text and
   brings that window to the front so you can see it. Do not run again that day.
@@ -51,8 +52,8 @@ on the results page, title / company / location / description / company size rea
 Industry + Company size read from the company About page.
 Verified offline (2026-11-11) in Edge with this extension loaded, against **fake LinkedIn pages** on localhost:
 dashboard form → Start → new window with the filters in the address → 4 jobs clicked and read across 2 result
-pages → 3 companies read once → Excel/CSV. A security-check page stops the run at once. 14 server tests pass. Also verified on a fake page WITHOUT LinkedIn's classic class names (newer layout): jobs found from plain job links, details read from the "About the job" section.
-**Not verified:** real signed-in LinkedIn pages. Send the run log + the HTML of any field that comes out blank.
+pages → 3 companies read once → Excel/CSV. A security-check page stops the run at once. Also verified on a fake page WITHOUT LinkedIn's classic class names (newer layout): jobs found from plain job links, details read from the "About the job" section.
+If a field comes out blank after LinkedIn changes its pages, send the run log + the page snapshot from output/debug.
 
 ## Fast mode (default since 3.11.0)
 Jobs are read from LinkedIn's lightweight public job pages instead of opening each job in a window:

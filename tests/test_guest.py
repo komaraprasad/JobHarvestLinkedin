@@ -7,7 +7,13 @@ from app import create_app
 from ljt import guest
 
 FIX = os.path.join(os.path.dirname(__file__), "fixtures")
-read = lambda name: open(os.path.join(FIX, name), encoding="utf-8").read()
+
+
+def read(name):
+    with open(os.path.join(FIX, name), encoding="utf-8") as f:
+        return f.read()
+
+
 FORM = {"keywords": "AI Engineer", "location": "Bengaluru, Karnataka, India", "work_types": ["remote"],
         "job_types": ["full-time"], "easy_apply": "on", "max_jobs": "3", "enrich": "on"}
 
